@@ -1,0 +1,20 @@
+# Go binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+inventory
+inventory.exe
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Secrets
+.env
+
+# OS
+.DS_Store
+Thumbs.db
