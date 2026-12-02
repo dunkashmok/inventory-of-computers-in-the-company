@@ -10,6 +10,8 @@ import (
 	"github.com/joho/godotenv"
 
 	"inventory/internal/db"
+	"inventory/internal/models"
+	"inventory/internal/repo"
 )
 
 func main() {
@@ -31,11 +33,32 @@ func main() {
 
 	log.Println("✅ connected to PostgreSQL")
 
-	var count int
-	if err := pool.QueryRow(ctx, "SELECT COUNT(*) FROM computers").Scan(&count); err != nil {
-		log.Fatalf("query: %v", err)
+	// Инициализируем репозиторий
+	compRepo := repo.NewComputerRepo(pool)
+
+	// 1. Создаем тестовый компьютер
+	newComp := &models.Computer{
+		InventoryNumber: "INV-001",
+		Hostname:        "PC-DEV-01",
+		Status:          "in_use",
 	}
-	log.Printf("📊 computers in db: %d", count)
+	id, err := compRepo.Create(ctx, newComp)
+	if err != nil {
+		log.Printf("⚠️ Ошибка создания (возможно, запись уже существует): %v", err)
+	} else {
+		log.Printf("✅ Создан компьютер с ID: %d", id)
+	}
+
+	// 2. Получаем список всех компьютеров
+	comps, err := compRepo.List(ctx)
+	if err != nil {
+		log.Fatalf("list: %v", err)
+	}
+
+	log.Printf("📊 Всего компьютеров в базе: %d", len(comps))
+	for _, c := range comps {
+		log.Printf("   - [%d] %s (%s), статус: %s", c.ID, c.Hostname, c.InventoryNumber, c.Status)
+	}
 
 	<-ctx.Done()
 	log.Println("👋 shutting down")
