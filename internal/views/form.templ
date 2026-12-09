@@ -2,8 +2,24 @@ package views
 
 import (
 	"strconv"
+	"time"
 	"inventory/internal/models"
 )
+
+func ptrStr(s *string) string {
+	if s == nil { return "" }
+	return *s
+}
+
+func ptrInt(i *int) string {
+	if i == nil { return "" }
+	return strconv.Itoa(*i)
+}
+
+func ptrTime(t *time.Time) string {
+	if t == nil { return "" }
+	return t.Format("2006-01-02")
+}
 
 templ Form() {
 	<article id="add-form">
@@ -17,23 +33,35 @@ templ Form() {
 			hx-on::after-request="if(event.detail.successful) this.closest('article').remove()"
 		>
 			<div class="grid">
-				<label>
-					Инв. номер
-					<input type="text" name="inventory_number" placeholder="INV-002" required>
-				</label>
-				<label>
-					Имя хоста
-					<input type="text" name="hostname" placeholder="PC-OFFICE-02" required>
-				</label>
+				<label>Инв. номер <input type="text" name="inventory_number" required></label>
+				<label>Имя хоста <input type="text" name="hostname" required></label>
 			</div>
-			<label>
-				Статус
-				<select name="status">
-					<option value="in_use">В работе (in_use)</option>
-					<option value="storage">На складе (storage)</option>
-					<option value="repair">В ремонте (repair)</option>
-				</select>
-			</label>
+			<div class="grid">
+				<label>Производитель <input type="text" name="manufacturer"></label>
+				<label>Модель <input type="text" name="model"></label>
+			</div>
+			<div class="grid">
+				<label>Процессор <input type="text" name="cpu"></label>
+				<label>ОЗУ (ГБ) <input type="number" name="ram_gb"></label>
+			</div>
+			<div class="grid">
+				<label>Диск (ГБ) <input type="number" name="storage_gb"></label>
+				<label>ОС <input type="text" name="os"></label>
+			</div>
+			<div class="grid">
+				<label>Статус
+					<select name="status">
+						<option value="in_use">В работе</option>
+						<option value="storage">На складе</option>
+						<option value="repair">В ремонте</option>
+					</select>
+				</label>
+				<label>Дата покупки <input type="date" name="purchase_date"></label>
+			</div>
+			<div class="grid">
+				<label>Гарантия до <input type="date" name="warranty_until"></label>
+				<label>Примечания <input type="text" name="notes"></label>
+			</div>
 			<div class="grid">
 				<button type="submit">Сохранить</button>
 				<button type="button" class="secondary" onclick="this.closest('article').remove()">Отмена</button>
@@ -54,23 +82,35 @@ templ EditForm(c *models.Computer) {
 			hx-on::after-request="if(event.detail.successful) this.closest('article').remove()"
 		>
 			<div class="grid">
-				<label>
-					Инв. номер
-					<input type="text" name="inventory_number" value={ c.InventoryNumber } required>
-				</label>
-				<label>
-					Имя хоста
-					<input type="text" name="hostname" value={ c.Hostname } required>
-				</label>
+				<label>Инв. номер <input type="text" name="inventory_number" value={ c.InventoryNumber } required></label>
+				<label>Имя хоста <input type="text" name="hostname" value={ c.Hostname } required></label>
 			</div>
-			<label>
-				Статус
-				<select name="status">
-					<option value="in_use" selected?={ c.Status == "in_use" }>В работе (in_use)</option>
-					<option value="storage" selected?={ c.Status == "storage" }>На складе (storage)</option>
-					<option value="repair" selected?={ c.Status == "repair" }>В ремонте (repair)</option>
-				</select>
-			</label>
+			<div class="grid">
+				<label>Производитель <input type="text" name="manufacturer" value={ ptrStr(c.Manufacturer) }></label>
+				<label>Модель <input type="text" name="model" value={ ptrStr(c.Model) }></label>
+			</div>
+			<div class="grid">
+				<label>Процессор <input type="text" name="cpu" value={ ptrStr(c.CPU) }></label>
+				<label>ОЗУ (ГБ) <input type="number" name="ram_gb" value={ ptrInt(c.RAMGb) }></label>
+			</div>
+			<div class="grid">
+				<label>Диск (ГБ) <input type="number" name="storage_gb" value={ ptrInt(c.StorageGb) }></label>
+				<label>ОС <input type="text" name="os" value={ ptrStr(c.OS) }></label>
+			</div>
+			<div class="grid">
+				<label>Статус
+					<select name="status">
+						<option value="in_use" selected?={ c.Status == "in_use" }>В работе</option>
+						<option value="storage" selected?={ c.Status == "storage" }>На складе</option>
+						<option value="repair" selected?={ c.Status == "repair" }>В ремонте</option>
+					</select>
+				</label>
+				<label>Дата покупки <input type="date" name="purchase_date" value={ ptrTime(c.PurchaseDate) }></label>
+			</div>
+			<div class="grid">
+				<label>Гарантия до <input type="date" name="warranty_until" value={ ptrTime(c.WarrantyUntil) }></label>
+				<label>Примечания <input type="text" name="notes" value={ ptrStr(c.Notes) }></label>
+			</div>
 			<div class="grid">
 				<button type="submit">Обновить</button>
 				<button type="button" class="secondary" onclick="this.closest('article').remove()">Отмена</button>

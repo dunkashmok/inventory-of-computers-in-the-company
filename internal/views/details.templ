@@ -1,0 +1,89 @@
+package views
+
+import (
+	"strconv"
+	"time"
+	"inventory/internal/models"
+)
+
+func valStr(s *string) string {
+	if s == nil || *s == "" { return "—" }
+	return *s
+}
+
+func valInt(i *int) string {
+	if i == nil { return "—" }
+	return strconv.Itoa(*i)
+}
+
+func valTime(t *time.Time) string {
+	if t == nil { return "—" }
+	return t.Format("02.01.2006")
+}
+
+templ Details(c *models.Computer) {
+	<article id="details-card">
+		<header>
+			<h3>Информация о компьютере: { c.Hostname }</h3>
+		</header>
+		
+		<div class="grid">
+			<div>
+				<strong>Инвентарный номер:</strong><br/> { c.InventoryNumber }
+			</div>
+			<div>
+				<strong>Статус:</strong><br/> { c.Status }
+			</div>
+		</div>
+
+		<div class="grid">
+			<div>
+				<strong>Производитель:</strong><br/> { valStr(c.Manufacturer) }
+			</div>
+			<div>
+				<strong>Модель:</strong><br/> { valStr(c.Model) }
+			</div>
+		</div>
+
+		<div class="grid">
+			<div>
+				<strong>Процессор:</strong><br/> { valStr(c.CPU) }
+			</div>
+			<div>
+				<strong>ОЗУ (ГБ):</strong><br/> { valInt(c.RAMGb) }
+			</div>
+			<div>
+				<strong>Диск (ГБ):</strong><br/> { valInt(c.StorageGb) }
+			</div>
+		</div>
+
+		<div class="grid">
+			<div>
+				<strong>Операционная система:</strong><br/> { valStr(c.OS) }
+			</div>
+			<div>
+				<strong>Дата покупки:</strong><br/> { valTime(c.PurchaseDate) }
+			</div>
+			<div>
+				<strong>Гарантия до:</strong><br/> { valTime(c.WarrantyUntil) }
+			</div>
+		</div>
+
+		<div style="margin-top: 1rem;">
+			<strong>Примечания:</strong><br/> { valStr(c.Notes) }
+		</div>
+
+		<footer>
+			<div class="grid">
+				<button type="button" class="secondary" onclick="this.closest('article').remove()">Закрыть</button>
+				<button 
+					hx-get={ "/computers/" + strconv.Itoa(c.ID) + "/edit" }
+					hx-target="#form-container"
+					hx-swap="innerHTML"
+				>
+					Редактировать
+				</button>
+			</div>
+		</footer>
+	</article>
+}

@@ -41,6 +41,7 @@ func main() {
 	mux.HandleFunc("GET /", compHandler.ListHTML)
 	mux.HandleFunc("GET /search", compHandler.SearchHTML)
 	mux.HandleFunc("GET /computers/new", compHandler.NewForm)
+	mux.HandleFunc("GET /computers/{id}", compHandler.Details)
 	mux.HandleFunc("POST /computers", compHandler.Create)
 	mux.HandleFunc("DELETE /computers/{id}", compHandler.Delete)
 	mux.HandleFunc("GET /computers/{id}/edit", compHandler.EditForm)
