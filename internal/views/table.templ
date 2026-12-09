@@ -5,7 +5,7 @@ import (
 	"inventory/internal/models"
 )
 
-templ ComputerTable(computers []models.Computer) {
+templ ComputerTable(computers []models.Computer, role string) {
 	<table id="computer-table">
 		<thead>
 			<tr>
@@ -37,25 +37,27 @@ templ ComputerTable(computers []models.Computer) {
 								>
 									Подробнее
 								</button>
-								<button 
-									class="outline" 
-									style="padding: 0.25rem 0.5rem; font-size: 0.875rem; margin-bottom: 0;"
-									hx-get={ "/computers/" + strconv.Itoa(c.ID) + "/edit" }
-									hx-target="#form-container"
-									hx-swap="innerHTML"
-								>
-									Изменить
-								</button>
-								<button 
-									class="outline secondary" 
-									style="padding: 0.25rem 0.5rem; font-size: 0.875rem; margin-bottom: 0;"
-									hx-delete={ "/computers/" + strconv.Itoa(c.ID) }
-									hx-confirm="Вы уверены, что хотите удалить этот компьютер?"
-									hx-target="closest tr"
-									hx-swap="outerHTML swap:0.5s"
-								>
-									Удалить
-								</button>
+								if role == "admin" {
+									<button 
+										class="outline" 
+										style="padding: 0.25rem 0.5rem; font-size: 0.875rem; margin-bottom: 0;"
+										hx-get={ "/computers/" + strconv.Itoa(c.ID) + "/edit" }
+										hx-target="#form-container"
+										hx-swap="innerHTML"
+									>
+										Изменить
+									</button>
+									<button 
+										class="outline secondary" 
+										style="padding: 0.25rem 0.5rem; font-size: 0.875rem; margin-bottom: 0;"
+										hx-delete={ "/computers/" + strconv.Itoa(c.ID) }
+										hx-confirm="Вы уверены, что хотите удалить этот компьютер?"
+										hx-target="closest tr"
+										hx-swap="outerHTML swap:0.5s"
+									>
+										Удалить
+									</button>
+								}
 							</div>
 						</td>
 					</tr>

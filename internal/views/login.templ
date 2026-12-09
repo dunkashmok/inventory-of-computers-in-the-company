@@ -1,0 +1,31 @@
+package views
+
+templ Login(errorMsg string) {
+	@Layout("Вход в систему") {
+		<div style="max-width: 400px; margin: 10vh auto;">
+			<article>
+				<header>
+					<h3>Вход в систему</h3>
+				</header>
+				
+				if errorMsg != "" {
+					<div style="color: red; margin-bottom: 1rem; font-weight: bold;">
+						{ errorMsg }
+					</div>
+				}
+
+				<form method="POST" action="/login">
+					<label>
+						Логин
+						<input type="text" name="username" required placeholder="Введите логин">
+					</label>
+					<label>
+						Пароль
+						<input type="password" name="password" required placeholder="Введите пароль">
+					</label>
+					<button type="submit">Войти</button>
+				</form>
+			</article>
+		</div>
+	}
+}

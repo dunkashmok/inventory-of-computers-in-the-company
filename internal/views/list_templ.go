@@ -11,7 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "inventory/internal/models"
 
-func List(computers []models.Computer) templ.Component {
+func List(computers []models.Computer, role string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -40,11 +40,21 @@ func List(computers []models.Computer) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"grid\"><h1>Инвентаризация компьютеров</h1><div><button hx-get=\"/computers/new\" hx-target=\"#form-container\" hx-swap=\"innerHTML\">Добавить</button></div></div><div id=\"form-container\" style=\"margin-bottom: 1rem;\"></div><input type=\"search\" name=\"q\" placeholder=\"Поиск по имени хоста или инв. номеру...\" hx-get=\"/search\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#computer-table\" hx-swap=\"outerHTML\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"grid\"><h1>Инвентаризация компьютеров</h1><div style=\"display: flex; gap: 1rem; justify-content: flex-end;\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = ComputerTable(computers).Render(ctx, templ_7745c5c3_Buffer)
+			if role == "admin" {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<button hx-get=\"/computers/new\" hx-target=\"#form-container\" hx-swap=\"innerHTML\" style=\"margin-bottom: 0;\">Добавить</button> ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<a href=\"/logout\" role=\"button\" class=\"secondary outline\" style=\"margin-bottom: 0;\">Выйти</a></div></div><div id=\"form-container\" style=\"margin-bottom: 1rem;\"></div><input type=\"search\" name=\"q\" placeholder=\"Поиск по имени хоста или инв. номеру...\" hx-get=\"/search\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#computer-table\" hx-swap=\"outerHTML\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = ComputerTable(computers, role).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

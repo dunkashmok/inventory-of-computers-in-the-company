@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/gorilla/sessions"
 	"github.com/joho/godotenv"
 
 	"inventory/internal/db"
@@ -34,18 +35,39 @@ func main() {
 	defer pool.Close()
 	log.Println("✅ connected to PostgreSQL")
 
+	// Создаем хранилище сессий (в проде ключ должен быть длинным и секретным!)
+	store := sessions.NewCookieStore([]byte("super-secret-key-change-in-prod"))
+
+	// Инициализируем репозитории
 	compRepo := repo.NewComputerRepo(pool)
+	userRepo := repo.NewUserRepo(pool)
+
+	// Инициализируем обработчики
 	compHandler := handlers.NewComputerHandler(compRepo)
+	authHandler := handlers.NewAuthHandler(userRepo, store)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /", compHandler.ListHTML)
-	mux.HandleFunc("GET /search", compHandler.SearchHTML)
-	mux.HandleFunc("GET /computers/new", compHandler.NewForm)
-	mux.HandleFunc("GET /computers/{id}", compHandler.Details)
-	mux.HandleFunc("POST /computers", compHandler.Create)
-	mux.HandleFunc("DELETE /computers/{id}", compHandler.Delete)
-	mux.HandleFunc("GET /computers/{id}/edit", compHandler.EditForm)
-	mux.HandleFunc("PUT /computers/{id}", compHandler.Update)
+
+	// Публичные маршруты (доступны без входа)
+	mux.HandleFunc("GET /login", authHandler.LoginPage)
+	mux.HandleFunc("POST /login", authHandler.LoginSubmit)
+	mux.HandleFunc("GET /logout", authHandler.Logout)
+
+	// Настраиваем middleware
+	auth := handlers.AuthMiddleware(store)
+	admin := handlers.AdminMiddleware(store)
+
+	// Защищенные маршруты (доступны только после входа)
+	mux.Handle("GET /", auth(http.HandlerFunc(compHandler.ListHTML)))
+	mux.Handle("GET /search", auth(http.HandlerFunc(compHandler.SearchHTML)))
+	mux.Handle("GET /computers/{id}", auth(http.HandlerFunc(compHandler.Details)))
+	
+	// Маршруты только для Администратора (добавление, изменение, удаление)
+	mux.Handle("GET /computers/new", auth(admin(http.HandlerFunc(compHandler.NewForm))))
+	mux.Handle("POST /computers", auth(admin(http.HandlerFunc(compHandler.Create))))
+	mux.Handle("DELETE /computers/{id}", auth(admin(http.HandlerFunc(compHandler.Delete))))
+	mux.Handle("GET /computers/{id}/edit", auth(admin(http.HandlerFunc(compHandler.EditForm))))
+	mux.Handle("PUT /computers/{id}", auth(admin(http.HandlerFunc(compHandler.Update))))
 
 	server := &http.Server{
 		Addr:    os.Getenv("SERVER_ADDR"),

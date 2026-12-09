@@ -43,8 +43,9 @@ func (h *ComputerHandler) ListHTML(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	role := GetRole(r.Context())
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	views.List(computers).Render(r.Context(), w)
+	views.List(computers, role).Render(r.Context(), w)
 }
 
 func (h *ComputerHandler) SearchHTML(w http.ResponseWriter, r *http.Request) {
@@ -54,8 +55,9 @@ func (h *ComputerHandler) SearchHTML(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	role := GetRole(r.Context())
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	views.ComputerTable(computers).Render(r.Context(), w)
+	views.ComputerTable(computers, role).Render(r.Context(), w)
 }
 
 func (h *ComputerHandler) NewForm(w http.ResponseWriter, r *http.Request) {
@@ -88,7 +90,7 @@ func (h *ComputerHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	computers, _ := h.repo.List(r.Context(), "")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	views.ComputerTable(computers).Render(r.Context(), w)
+	views.ComputerTable(computers, "admin").Render(r.Context(), w)
 }
 
 func (h *ComputerHandler) EditForm(w http.ResponseWriter, r *http.Request) {
@@ -135,7 +137,7 @@ func (h *ComputerHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 	computers, _ := h.repo.List(r.Context(), "")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	views.ComputerTable(computers).Render(r.Context(), w)
+	views.ComputerTable(computers, "admin").Render(r.Context(), w)
 }
 
 func (h *ComputerHandler) Delete(w http.ResponseWriter, r *http.Request) {
@@ -152,13 +154,12 @@ func (h *ComputerHandler) Delete(w http.ResponseWriter, r *http.Request) {
 func (h *ComputerHandler) Details(w http.ResponseWriter, r *http.Request) {
 	idStr := r.PathValue("id")
 	id, _ := strconv.Atoi(idStr)
-	
 	comp, err := h.repo.Get(r.Context(), id)
 	if err != nil || comp == nil {
 		http.Error(w, "Компьютер не найден", http.StatusNotFound)
 		return
 	}
-	
+	role := GetRole(r.Context())
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	views.Details(comp).Render(r.Context(), w)
+	views.Details(comp, role).Render(r.Context(), w)
 }
