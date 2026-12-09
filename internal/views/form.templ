@@ -1,0 +1,80 @@
+package views
+
+import (
+	"strconv"
+	"inventory/internal/models"
+)
+
+templ Form() {
+	<article id="add-form">
+		<header>
+			<h3>Новый компьютер</h3>
+		</header>
+		<form 
+			hx-post="/computers" 
+			hx-target="#computer-table" 
+			hx-swap="outerHTML"
+			hx-on::after-request="if(event.detail.successful) this.closest('article').remove()"
+		>
+			<div class="grid">
+				<label>
+					Инв. номер
+					<input type="text" name="inventory_number" placeholder="INV-002" required>
+				</label>
+				<label>
+					Имя хоста
+					<input type="text" name="hostname" placeholder="PC-OFFICE-02" required>
+				</label>
+			</div>
+			<label>
+				Статус
+				<select name="status">
+					<option value="in_use">В работе (in_use)</option>
+					<option value="storage">На складе (storage)</option>
+					<option value="repair">В ремонте (repair)</option>
+				</select>
+			</label>
+			<div class="grid">
+				<button type="submit">Сохранить</button>
+				<button type="button" class="secondary" onclick="this.closest('article').remove()">Отмена</button>
+			</div>
+		</form>
+	</article>
+}
+
+templ EditForm(c *models.Computer) {
+	<article id="add-form">
+		<header>
+			<h3>Изменить компьютер</h3>
+		</header>
+		<form 
+			hx-put={ "/computers/" + strconv.Itoa(c.ID) }
+			hx-target="#computer-table" 
+			hx-swap="outerHTML"
+			hx-on::after-request="if(event.detail.successful) this.closest('article').remove()"
+		>
+			<div class="grid">
+				<label>
+					Инв. номер
+					<input type="text" name="inventory_number" value={ c.InventoryNumber } required>
+				</label>
+				<label>
+					Имя хоста
+					<input type="text" name="hostname" value={ c.Hostname } required>
+				</label>
+			</div>
+			<label>
+				Статус
+				<select name="status">
+					<option value="in_use" selected?={ c.Status == "in_use" }>В работе (in_use)</option>
+					<option value="storage" selected?={ c.Status == "storage" }>На складе (storage)</option>
+					<option value="repair" selected?={ c.Status == "repair" }>В ремонте (repair)</option>
+				</select>
+			</label>
+			<div class="grid">
+				<button type="submit">Обновить</button>
+				<button type="button" class="secondary" onclick="this.closest('article').remove()">Отмена</button>
+			</div>
+		</form>
+	</article>
+}

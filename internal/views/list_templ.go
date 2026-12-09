@@ -40,7 +40,7 @@ func List(computers []models.Computer) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1>Инвентаризация компьютеров</h1><input type=\"search\" name=\"q\" placeholder=\"Поиск по имени хоста или инв. номеру...\" hx-get=\"/search\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#computer-table\" hx-swap=\"outerHTML\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"grid\"><h1>Инвентаризация компьютеров</h1><div><button hx-get=\"/computers/new\" hx-target=\"#form-container\" hx-swap=\"innerHTML\">Добавить</button></div></div><div id=\"form-container\" style=\"margin-bottom: 1rem;\"></div><input type=\"search\" name=\"q\" placeholder=\"Поиск по имени хоста или инв. номеру...\" hx-get=\"/search\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#computer-table\" hx-swap=\"outerHTML\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -40,6 +40,11 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /", compHandler.ListHTML)
 	mux.HandleFunc("GET /search", compHandler.SearchHTML)
+	mux.HandleFunc("GET /computers/new", compHandler.NewForm)
+	mux.HandleFunc("POST /computers", compHandler.Create)
+	mux.HandleFunc("DELETE /computers/{id}", compHandler.Delete)
+	mux.HandleFunc("GET /computers/{id}/edit", compHandler.EditForm)
+	mux.HandleFunc("PUT /computers/{id}", compHandler.Update)
 
 	server := &http.Server{
 		Addr:    os.Getenv("SERVER_ADDR"),

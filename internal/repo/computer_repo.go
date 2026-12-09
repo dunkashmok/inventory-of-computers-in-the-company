@@ -103,3 +103,22 @@ func (r *ComputerRepo) Delete(ctx context.Context, id int) error {
 	}
 	return nil
 }
+
+func (r *ComputerRepo) Update(ctx context.Context, c *models.Computer) error {
+	query := `
+		UPDATE computers SET 
+			inventory_number = $1, hostname = $2, manufacturer = $3, model = $4, cpu = $5,
+			ram_gb = $6, storage_gb = $7, os = $8, status = $9, location_id = $10,
+			employee_id = $11, purchase_date = $12, warranty_until = $13, notes = $14,
+			updated_at = now()
+		WHERE id = $15`
+
+	_, err := r.pool.Exec(ctx, query,
+		c.InventoryNumber, c.Hostname, c.Manufacturer, c.Model, c.CPU, c.RAMGb, c.StorageGb,
+		c.OS, c.Status, c.LocationID, c.EmployeeID, c.PurchaseDate, c.WarrantyUntil, c.Notes, c.ID,
+	)
+	if err != nil {
+		return fmt.Errorf("update computer: %w", err)
+	}
+	return nil
+}

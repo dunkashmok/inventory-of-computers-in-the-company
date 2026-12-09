@@ -1,6 +1,9 @@
 package views
 
-import "inventory/internal/models"
+import (
+	"strconv"
+	"inventory/internal/models"
+)
 
 templ ComputerTable(computers []models.Computer) {
 	<table id="computer-table">
@@ -10,12 +13,13 @@ templ ComputerTable(computers []models.Computer) {
 				<th>Инв. номер</th>
 				<th>Имя хоста</th>
 				<th>Статус</th>
+				<th>Действия</th>
 			</tr>
 		</thead>
 		<tbody>
 			if len(computers) == 0 {
 				<tr>
-					<td colspan="4">Ничего не найдено</td>
+					<td colspan="5">Ничего не найдено</td>
 				</tr>
 			} else {
 				for _, c := range computers {
@@ -24,6 +28,29 @@ templ ComputerTable(computers []models.Computer) {
 						<td>{ c.InventoryNumber }</td>
 						<td>{ c.Hostname }</td>
 						<td>{ c.Status }</td>
+						<td>
+							<div style="display: flex; gap: 0.5rem; margin-bottom: 0;">
+								<button 
+									class="outline" 
+									style="padding: 0.25rem 0.5rem; font-size: 0.875rem; margin-bottom: 0;"
+									hx-get={ "/computers/" + strconv.Itoa(c.ID) + "/edit" }
+									hx-target="#form-container"
+									hx-swap="innerHTML"
+								>
+									Изменить
+								</button>
+								<button 
+									class="outline secondary" 
+									style="padding: 0.25rem 0.5rem; font-size: 0.875rem; margin-bottom: 0;"
+									hx-delete={ "/computers/" + strconv.Itoa(c.ID) }
+									hx-confirm="Вы уверены, что хотите удалить этот компьютер?"
+									hx-target="closest tr"
+									hx-swap="outerHTML swap:0.5s"
+								>
+									Удалить
+								</button>
+							</div>
+						</td>
 					</tr>
 				}
 			}
