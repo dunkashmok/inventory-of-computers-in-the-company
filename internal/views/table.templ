@@ -1,0 +1,32 @@
+package views
+
+import "inventory/internal/models"
+
+templ ComputerTable(computers []models.Computer) {
+	<table id="computer-table">
+		<thead>
+			<tr>
+				<th>ID</th>
+				<th>Инв. номер</th>
+				<th>Имя хоста</th>
+				<th>Статус</th>
+			</tr>
+		</thead>
+		<tbody>
+			if len(computers) == 0 {
+				<tr>
+					<td colspan="4">Ничего не найдено</td>
+				</tr>
+			} else {
+				for _, c := range computers {
+					<tr>
+						<td>{ c.ID }</td>
+						<td>{ c.InventoryNumber }</td>
+						<td>{ c.Hostname }</td>
+						<td>{ c.Status }</td>
+					</tr>
+				}
+			}
+		</tbody>
+	</table>
+}

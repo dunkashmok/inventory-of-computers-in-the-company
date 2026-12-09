@@ -63,14 +63,17 @@ func (r *ComputerRepo) Get(ctx context.Context, id int) (*models.Computer, error
 	return &c, nil
 }
 
-func (r *ComputerRepo) List(ctx context.Context) ([]models.Computer, error) {
+func (r *ComputerRepo) List(ctx context.Context, search string) ([]models.Computer, error) {
 	query := `
 		SELECT id, inventory_number, hostname, manufacturer, model, cpu, ram_gb, storage_gb,
 		       os, status, location_id, employee_id, purchase_date, warranty_until, notes,
 		       created_at, updated_at
-		FROM computers ORDER BY id DESC`
+		FROM computers 
+		WHERE hostname ILIKE $1 OR inventory_number ILIKE $1
+		ORDER BY id DESC`
 
-	rows, err := r.pool.Query(ctx, query)
+	pattern := "%" + search + "%"
+	rows, err := r.pool.Query(ctx, query, pattern)
 	if err != nil {
 		return nil, fmt.Errorf("list computers: %w", err)
 	}

@@ -39,6 +39,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /", compHandler.ListHTML)
+	mux.HandleFunc("GET /search", compHandler.SearchHTML)
 
 	server := &http.Server{
 		Addr:    os.Getenv("SERVER_ADDR"),
